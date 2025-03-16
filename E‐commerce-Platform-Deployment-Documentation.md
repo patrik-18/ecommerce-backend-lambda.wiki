@@ -80,6 +80,39 @@ Since this project primarily deploys AWS Lambda function(with API Gateway) the S
 - Better CI/CD workflow compatibility
 
 
+## Lambda Function: `process_order`
+
+As the Lambda function to implement, I choose the one for processing the orders. I found it more straightforward then the one for notifications and I think the lambda for password rotation can be replaced by AWS Secret Manager setup. 
+
+Lambda function's flow:
+
+- Firstly import needed python modules
+- Then the connection to DynamoDB table `orders-table` is initialized
+- After that, I defined function handler, it is called when Lambda is triggered
+- Next, Lambda parse the JSON data from incomming HTTP request
+- Then the `order_id` item is created
+- Lambda writes order details `(orderId, userId, products, status, timestamp)` into the DynamoDB table
+- If everything works, returns a 200 OK status and the order ID
+- If something fails, catches the exception and returns with the error message
+
+### Testing
+
+I deployed the Lambda function into my test AWS account. Lambda function with the ALB Gateway was deployed by serverless framework. Before deploying it by serverless, I manually created Lambda and testing function manually as I develop the python code. For the testing purposes I also manually created the DynamoDB table named `orders-table`.
+
+I created random test dataset as an input for Lambda, as shown below:
+```
+{
+  "body": "{\"userId\":\"user123\", \"products\":[{\"productId\":\"prod1\",\"quantity\":2},{\"productId\":\"prod2\",\"quantity\":1}]}"
+}
+```
+Below we can see the test result of Lambda with dataset as an input shown above.
+![Lambda results](https://github.com/patrik-18/ecommerce-backend-lambda/blob/06094175f00879f484b4e8a25945f6c8e0554c31/pics/lambda_test_result.png)
+
+
+The order details as were wrote into DynamoDB table by lambda we can see below:
+![DynamoDB results](https://github.com/patrik-18/ecommerce-backend-lambda/blob/06094175f00879f484b4e8a25945f6c8e0554c31/pics/dynamo_db_results.png)
+
+
 # Improvments and Future work
 
 - Use Amazon Cognito for user management
